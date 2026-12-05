@@ -1,5 +1,5 @@
-library IEEE;
-use IEEE.std_logic_1164.all;
+-- library IEEE;
+-- use IEEE.std_logic_1164.all;
 
 entity notx_tb is
 end entity notx_tb;
