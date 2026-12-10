@@ -20,7 +20,7 @@ begin
         for i in 0 to (2**m)-1 loop
             bs <= bit_vector(to_unsigned(i, m));
             wait for 10 ns;
-
+   
             assert c = or bs
                 report "Test failed: xs=" & to_string(bs)
                         & ", y=" & bit'image(c)
