@@ -1,5 +1,5 @@
-library IEEE;
-use IEEE.numeric_bit.all;
+-- library IEEE;
+-- use IEEE.numeric_bit.all;
 
 entity dlatch_tb is
 end entity dlatch_tb;
