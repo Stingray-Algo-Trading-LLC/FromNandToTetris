@@ -9,7 +9,7 @@ entity dlatch is
 end entity dlatch;
 
 architecture dlatch_arc of dlatch is
-    signal nd, nde, nend, nq : bit;
+    signal nd, nde, nend, nq : bit := '1';
 begin
     not_inst : entity work.notx
     port map ( x => d
