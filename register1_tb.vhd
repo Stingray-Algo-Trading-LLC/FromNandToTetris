@@ -20,10 +20,16 @@ begin
     clk <= not clk after 10 ns;
 
     -- Load generator
-    ld <= not ld after 25.5 ns;
+    load_gen : process
+    begin
+        wait for 0.25 ns;
+        
+        loop
+            ld <= not ld;
+            wait for 25.5 ns;
+        end loop;
+    end process;
 
-    -- Data generator
-    d <= not d after 7.3 ns;
 
     -- Reference model
     process (clk)
@@ -37,9 +43,11 @@ begin
     process
     begin
         -- Allow for first rising edge to establish state
-        wait for 15 ns;
+        wait for 15.05 ns;
 
-        for i in 0 to 1000 loop
+        for i in 0 to 10000 loop
+
+            d <= not d after 7.3 ns;
 
             assert q = expected
                 report "Test failed: d=" & bit'image(d)
@@ -49,7 +57,6 @@ begin
                      & ", expected=" & bit'image(expected)
                      & ", time=" & time'image(now)
                 severity error;
-            wait for 1 ns;
         end loop;
 
     report "All tests completed";
