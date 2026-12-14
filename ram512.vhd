@@ -13,7 +13,7 @@ end entity ram512;
 architecture rtl of ram512 is
     type wordarray is array (7 downto 0) of bit_vector (15 downto 0);
     signal qss : wordarray;
-    signal lds : bit_vector (15 downto 0);
+    signal lds : bit_vector (7 downto 0);
 begin
 
     dmux_inst : entity work.dmux8way
