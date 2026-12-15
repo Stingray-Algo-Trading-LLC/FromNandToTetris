@@ -57,7 +57,6 @@ begin
              , z => z
              );
     process
-        variable expected_out : bit_vector (15 downto 0);
         variable expected_zr, expected_ng : bit;
         variable expected_outs : wordarray (0 to 17) (15 downto 0);
     begin
