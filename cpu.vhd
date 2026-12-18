@@ -1,5 +1,5 @@
-library IEEE;
-use IEEE.std_logic_1164.all;
+-- library IEEE;
+-- use IEEE.std_logic_1164.all;
 
 entity cpu is
     port ( inM, instr : in bit_vector (15 downto 0);
