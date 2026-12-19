@@ -12,22 +12,22 @@ end entity cpu;
 
 architecture rtl of cpu is
     signal muxA_out, muxAlu_out, regA_out, regD_out, alu_out, pc_out : bit_vector (15 downto 0);
-    signal instr_a, instr_c_w_a, ldA, comp_eq, comp_lt, comp_neq, comp_nlt, jmp_j1, jmp_j2, jmp_j3, jmp : bit;
+    signal instr_a, instr_c_w_a, ldA, comp_eq, comp_lt, comp_neq, comp_nlt, jmp_j1, jmp_j2, jmp_j3, jmp, ld_pc: bit;
 begin
 
     muxA_inst : entity work.mux16
     port map ( xs => instr
              , ys => alu_out
-             , sel => instr(0)
+             , sel => instr(15) -- Opcode
              , zs => muxA_out
              );
     inv_a : entity work.notx 
-    port map ( x => instr(0) -- Opcode - A instruction set 
+    port map ( x => instr(15) -- Opcode - A instruction set 
              , y => instr_a
-             );
+             ); 
     inv_c : entity work.andx
-    port map ( x => instr(0) -- Opcode - C instruction set
-             , y => instr(10) -- Dest A bit set
+    port map ( x => instr(15) -- Opcode - C instruction set
+             , y => instr(5) -- Dest A bit set
              , z => instr_c_w_a
              );
     load_a : entity work.orx
@@ -45,25 +45,25 @@ begin
     
     regD_inst : entity work.register16
     port map ( d => alu_out
-             , ld => instr(11) -- Dest D bit set
+             , ld => instr(4) -- Dest D bit set
              , clk => clk
              , q => regD_out
              );
     muxAlu_inst : entity work.mux16
     port map ( xs => regA_out
              , ys => inM
-             , sel => instr(3) -- A bit from computation bit set
+             , sel => instr(12) -- A bit from computation bit set
              , zs => muxAlu_out
              );
     alu_inst : entity work.alu
     port map ( x => regD_out
              , y => muxAlu_out
-             , zx => instr(4) -- (4 to 9) are Compution bit set
-             , nx => instr(5)
-             , zy => instr(6)
-             , ny => instr(7)
-             , f => instr(8)
-             , no => instr(9)
+             , zx => instr(11) -- (11 downto 6) are Compution bit set
+             , nx => instr(10)
+             , zy => instr(9)
+             , ny => instr(8)
+             , f => instr(7)
+             , no => instr(6)
              , zr => comp_eq
              , ng => comp_lt
              , z => alu_out
@@ -79,18 +79,18 @@ begin
              , y => comp_nlt
              );
     and_lt : entity work.andx
-    port map ( x => instr(13) -- J1 bit
+    port map ( x => instr(2) -- J1 bit
              , y => comp_lt
              , z => jmp_j1
              );
     and_eq : entity work.andx
-    port map ( x => instr(14)
+    port map ( x => instr(1) -- J2 bit
              , y => comp_eq
              , z => jmp_j2
              );
     and_gt : entity work.andnway
     generic map ( n => 3 )
-    port map ( xs => (instr(15), comp_neq, comp_nlt)
+    port map ( xs => (instr(0), comp_neq, comp_nlt) -- J3 bit
              , y => jmp_j3
              );
     
@@ -99,19 +99,23 @@ begin
     port map ( xs => (jmp_j1, jmp_j2, jmp_j3)
              , y => jmp
              );
-
+    load_pc : entity work.andx
+    port map ( x => instr(15)
+             , y => jmp
+             , z => ld_pc
+             );
     pc_inst : entity work.pc
     port map ( d => regA_out
              , rst => rst
-             , ld => jmp
+             , ld => ld_pc
              , inc => '1' -- By PC default, inc has lowest priority b/w rst and ld, so 1 is fine here
              , clk => clk
-             , q => pc
+             , q => pc_out
              );    
     
     outM <= alu_out;
-    writeM <= instr(12); -- Dest M bit set
-    addressM <= regA_out;
+    writeM <= instr(3); -- Dest M bit set
+    addressM <= regA_out(14 downto 0);
     pc <= pc_out(14 downto 0);
     
 end architecture rtl;
