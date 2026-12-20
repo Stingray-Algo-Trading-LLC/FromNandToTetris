@@ -12,7 +12,7 @@ end entity cpu;
 
 architecture rtl of cpu is
     signal muxA_out, muxAlu_out, regA_out, regD_out, alu_out, pc_out : bit_vector (15 downto 0);
-    signal instr_a, instr_c_w_a, ldA, comp_eq, comp_lt, comp_neq, comp_nlt, jmp_j1, jmp_j2, jmp_j3, jmp, ld_pc: bit;
+    signal instr_a, instr_c_w_a, ldA, ldD, comp_eq, comp_lt, comp_neq, comp_nlt, jmp_j1, jmp_j2, jmp_j3, jmp, ld_pc, ctl_writeM : bit;
 begin
 
     muxA_inst : entity work.mux16
@@ -42,10 +42,16 @@ begin
              , clk => clk
              , q => regA_out
              );
-    
+             
+    load_d : entity work.andx
+    port map ( x => instr(15) -- Opcode - C-Instruction set
+             , y => instr(4) -- Dest D bit set
+             , z => ldD
+             );
+
     regD_inst : entity work.register16
     port map ( d => alu_out
-             , ld => instr(4) -- Dest D bit set
+             , ld => ldD
              , clk => clk
              , q => regD_out
              );
@@ -111,10 +117,16 @@ begin
              , inc => '1' -- By PC default, inc has lowest priority b/w rst and ld, so 1 is fine here
              , clk => clk
              , q => pc_out
-             );    
+             );
+
+    set_writeM : entity work.andx
+    port map ( x => instr(15) -- Opcode - C - Instruction set
+             , y => instr(3) -- Dest M bit set
+             , z => ctl_writeM
+             );   
     
     outM <= alu_out;
-    writeM <= instr(3); -- Dest M bit set
+    writeM <= ctl_writeM; 
     addressM <= regA_out(14 downto 0);
     pc <= pc_out(14 downto 0);
     
